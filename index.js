@@ -65,15 +65,19 @@ function atPath(object, path) {
   return String(path).split(".").reduce((value, key) => value?.[key], object)
 }
 
+// preserveShell (command hooks): unknown $VAR/${...} are left for the shell
+// to expand (spawn env carries CLAUDE_PROJECT_DIR), instead of being stripped.
 function interpolate(value, payload, cwd, allow, options = {}) {
   return String(value ?? "")
     .replaceAll("\\${", "\u0000")
     .replaceAll("${CLAUDE_PROJECT_DIR}", cwd)
-    .replaceAll(/\$\{([^}]+)\}/g, (_, path) => {
+    .replaceAll(/\$\{([^}]+)\}/g, (whole, path) => {
       const found = atPath(payload, path)
+      if (found === undefined) return options.preserveShell ? whole : JSON.stringify("")
       return typeof found === "string" ? found : JSON.stringify(found ?? "")
     })
     .replaceAll(/\$\{?(\w+)\}?/g, (whole, name) => {
+      if (options.preserveShell) return whole
       const allowed = allow?.includes(name) && (!options.allowed || options.allowed.includes(name))
       return allowed ? process.env[name] ?? "" : ""
     })
@@ -128,7 +132,7 @@ async function commandHook(hook, payload, ctx) {
   const run = () => new Promise((done, fail) => {
     const dir = ctx.location?.directory || process.cwd()
     const args = hook.args?.map((value) => interpolate(value, payload, dir))
-    const child = spawn(interpolate(hook.command, payload, dir), args ?? [], {
+    const child = spawn(interpolate(hook.command, payload, dir, undefined, { preserveShell: true }), args ?? [], {
       cwd: dir,
       shell: args === undefined ? hook.shell === "powershell" ? "powershell.exe" : true : false,
       timeout: (hook.timeout ?? 600) * 1000,
