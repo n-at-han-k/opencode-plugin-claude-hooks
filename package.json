@@ -1,0 +1,14 @@
+{
+  "name": "opencode-plugin-claude-hooks",
+  "version": "1.0.0",
+  "description": "OpenCode plugin dispatching Claude Code hooks from .claude/settings.json",
+  "private": true,
+  "packageManager": "pnpm@11.25.0",
+  "type": "module",
+  "exports": {
+    ".": "./index.js"
+  },
+  "dependencies": {
+    "@opencode/plugin": "2.4.5"
+  }
+}
