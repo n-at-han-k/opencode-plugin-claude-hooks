@@ -17,7 +17,7 @@ stdenvNoCC.mkDerivation {
     version = "1.0.0";
     src = ./.;
     fetcherVersion = 4;
-    hash = "sha256-XL/1b99lXtpbvfF4LPAanetMRahIZvhU0BJ56NKUa3U=";
+    hash = "sha256-mo+7ifYKsd/7dViw9ogCJYDOAOH4eQouHh7vThFF6K8=";
   };
 
   nativeBuildInputs = [
